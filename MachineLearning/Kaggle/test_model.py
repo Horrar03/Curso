@@ -1,13 +1,30 @@
 import cv2, os, random
 import tensorflow as tf
 
-CATEGORIES  = ['Dog', 'Cat']
+CATEGORIES  = ['Cat', 'Dog']
 
-seleccion = random.choice(CATEGORIES)
-print(f"Se selecciono un: {seleccion}")
-animal_seleccionado = os.listdir('C:/Users/luis.serna.109/Documents/Practicas/datasets/PetImages/')
+imagenes = int(input("¿Cuantoas veces quieres que el modelo intente adivinar que animal es? "))
 
-"""
+def seleccionar_animal():
+    try:    
+        seleccion = random.choice(CATEGORIES)
+        print(f"Se selecciono un: {seleccion}")
+
+        animales = os.listdir(f'C:/Users/luis.serna.109/Documents/Practicas/datasets/PetImages/{seleccion}')
+
+        print(animales)
+
+        animal_seleccionado = random.choice(animales)
+        print(f"Se selecciono: {animal_seleccionado}")
+
+        filepath = f'C:/Users/luis.serna.109/Documents/Practicas/datasets/PetImages/{seleccion}/{animal_seleccionado}'
+
+    except Exception as e:
+        print(e)
+        pass
+
+    return filepath
+
 PATH = os.path.join('MachineLearning', 'Kaggle')
 MODEL_NAME = 'CatsNDogs.keras'
 fullpath = os.path.join(PATH, MODEL_NAME)
@@ -20,12 +37,28 @@ def preparar(filepath):
 
 model = tf.keras.models.load_model(fullpath)
 
-prediction = model.predict([preparar('C:/Users/luis.serna.109/Documents/Practicas/datasets/PetImages/Dog/17.jpg')])
+i = 0
+running = True
 
-imagen = cv2.imread('C:/Users/luis.serna.109/Documents/Practicas/datasets/PetImages/Dog/17.jpg', cv2.IMREAD_COLOR)
-window_name = 'image'
-print("Its a:", CATEGORIES[int(prediction[0][0])])
-cv2.imshow(window_name, imagen)
-cv2.waitKey(0)
+while running:
+    if i != imagenes:
+        try:
+            seleccionar_animal()
+            image_path = seleccionar_animal()
+            prediction = model.predict([preparar(image_path)])
+            imagen = cv2.imread(image_path, cv2.IMREAD_COLOR)
+            window_name = 'image'
+            #print("Its a:", CATEGORIES[int(prediction[0][0])])
+            probabilidad = tf.round(prediction)[0][0]
+            print("It's a: ", CATEGORIES[int(probabilidad)])
+            cv2.imshow(window_name, imagen)
+            print(image_path)
+            cv2.waitKey(0)
+            i += 1
 
-"""
+        except Exception as e:
+            print(e)
+            pass
+    else:
+        print("La sesion ha finalizado")
+        running = False
